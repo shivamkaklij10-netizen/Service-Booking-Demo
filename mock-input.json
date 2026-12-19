@@ -1,0 +1,170 @@
+[
+  {
+    "service_id": "SERVICE-0001",
+    "name": "Sample A",
+    "duration_min": 84,
+    "price": 306,
+    "available_slot": "11:00"
+  },
+  {
+    "service_id": "SERVICE-0002",
+    "name": "Sample B",
+    "duration_min": 16,
+    "price": 374,
+    "available_slot": "11:00"
+  },
+  {
+    "service_id": "SERVICE-0003",
+    "name": "Sample C",
+    "duration_min": 19,
+    "price": 375,
+    "available_slot": "09:00"
+  },
+  {
+    "service_id": "SERVICE-0004",
+    "name": "Sample B",
+    "duration_min": 73,
+    "price": 117,
+    "available_slot": "15:30"
+  },
+  {
+    "service_id": "SERVICE-0005",
+    "name": "Sample C",
+    "duration_min": 29,
+    "price": 290,
+    "available_slot": "11:00"
+  },
+  {
+    "service_id": "SERVICE-0006",
+    "name": "Sample C",
+    "duration_min": 51,
+    "price": 125,
+    "available_slot": "11:00"
+  },
+  {
+    "service_id": "SERVICE-0007",
+    "name": "Sample C",
+    "duration_min": 78,
+    "price": 321,
+    "available_slot": "11:00"
+  },
+  {
+    "service_id": "SERVICE-0008",
+    "name": "Sample C",
+    "duration_min": 61,
+    "price": 246,
+    "available_slot": "11:00"
+  },
+  {
+    "service_id": "SERVICE-0009",
+    "name": "Sample A",
+    "duration_min": 81,
+    "price": 101,
+    "available_slot": "11:00"
+  },
+  {
+    "service_id": "SERVICE-0010",
+    "name": "Sample B",
+    "duration_min": 54,
+    "price": 185,
+    "available_slot": "15:30"
+  },
+  {
+    "service_id": "SERVICE-0011",
+    "name": "Sample C",
+    "duration_min": 22,
+    "price": 166,
+    "available_slot": "15:30"
+  },
+  {
+    "service_id": "SERVICE-0012",
+    "name": "Sample C",
+    "duration_min": 24,
+    "price": 400,
+    "available_slot": "11:00"
+  },
+  {
+    "service_id": "SERVICE-0013",
+    "name": "Sample C",
+    "duration_min": 85,
+    "price": 433,
+    "available_slot": "09:00"
+  },
+  {
+    "service_id": "SERVICE-0014",
+    "name": "Sample B",
+    "duration_min": 73,
+    "price": 132,
+    "available_slot": "11:00"
+  },
+  {
+    "service_id": "SERVICE-0015",
+    "name": "Sample C",
+    "duration_min": 65,
+    "price": 233,
+    "available_slot": "09:00"
+  },
+  {
+    "service_id": "SERVICE-0016",
+    "name": "Sample C",
+    "duration_min": 41,
+    "price": 122,
+    "available_slot": "15:30"
+  },
+  {
+    "service_id": "SERVICE-0017",
+    "name": "Sample C",
+    "duration_min": 74,
+    "price": 138,
+    "available_slot": "11:00"
+  },
+  {
+    "service_id": "SERVICE-0018",
+    "name": "Sample A",
+    "duration_min": 18,
+    "price": 401,
+    "available_slot": "15:30"
+  },
+  {
+    "service_id": "SERVICE-0019",
+    "name": "Sample B",
+    "duration_min": 66,
+    "price": 81,
+    "available_slot": "15:30"
+  },
+  {
+    "service_id": "SERVICE-0020",
+    "name": "Sample A",
+    "duration_min": 58,
+    "price": 174,
+    "available_slot": "15:30"
+  },
+  {
+    "service_id": "SERVICE-0021",
+    "name": "Sample C",
+    "duration_min": 70,
+    "price": 342,
+    "available_slot": "15:30"
+  },
+  {
+    "service_id": "SERVICE-0022",
+    "name": "Sample A",
+    "duration_min": 33,
+    "price": 380,
+    "available_slot": "11:00"
+  },
+  {
+    "service_id": "SERVICE-0023",
+    "name": "Sample B",
+    "duration_min": 25,
+    "price": 281,
+    "available_slot": "09:00"
+  },
+  {
+    "service_id": "SERVICE-0024",
+    "name": "Sample A",
+    "duration_min": 45,
+    "price": 207,
+    "available_slot": "15:30"
+  }
+]

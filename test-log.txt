@@ -1,0 +1,10 @@
+T01 PASS | Normal input (practice-data.csv) | observed: 24 cards, error banner=0, rejected banner=0, 09:00 filter shows 4, first after price sort: '66 min · price 81 · slot 15:30', JS errors=0
+T02 PASS | Empty input (0-byte CSV) | observed: 0 cards, empty-state present=True ('No services available for this selection.'), JS errors=0
+T03 PASS | Constraint violation (negative duration, non-numeric price, invalid time) | observed: 1 card(s); rejected list items=3; reasons mention duration_min/price/HH:MM = True/True/True; JS errors=0
+T04 PASS | Mobile viewport 375x667 | observed: scrollWidth=375, innerWidth=375, min control height=44px over 27 controls, 24 cards
+T05 PASS | Keyboard only (Tab, Arrow, Enter) | observed: first Tab focus='slot', slot=09:00 -> 4 cards, focused Book='SERVICE-0003', outline='solid 3px', status='Demo booking confirmed: Sample C (SERVICE-0003) at 09:00.', booked button marked aria-disabled=True, focus kept on='SERVICE-0003', booked buttons after 2nd Enter=1
+T06 PASS | Failed request: server returns HTTP 500 | observed: 0 cards, alert='Could not load services (Server responded 500). Check your connection and press "Reload data" to try again.', role=alert, JS errors=0
+T07 PASS | Failed request: network error, then keyboard retry | observed: error='Could not load services (Failed to fetch). Check your connection and press "Reload data" to try again.', cards while failed=0, focus on='reload', cards after retry=24, error hidden=True, JS errors=0
+T08 PASS | Missing required columns in data file | observed: 0 cards, alert='Data file is missing required columns: duration_min, available_slot.', JS errors=0
+
+8/8 passed

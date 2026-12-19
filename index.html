@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Service Booking Demo (synthetic data)</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #fff;
+      --ink: #111827;
+      --muted: #4b5563;
+      --brand: #1d4ed8;
+      --err: #b91c1c;
+      --ok: #047857;
+      --line: #d1d5db;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font: 16px/1.5 system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    header,
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    h1 {
+      font-size: 1.4rem;
+      margin: 0 0 4px;
+    }
+
+    .note {
+      color: var(--muted);
+      font-size: .9rem;
+      margin: 0;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      font-size: .85rem;
+      color: var(--muted);
+      gap: 4px;
+    }
+
+    select,
+    button {
+      min-height: 44px;
+      font: inherit;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    button {
+      cursor: pointer;
+      background: var(--brand);
+      color: #fff;
+      border-color: var(--brand);
+    }
+
+    button.secondary {
+      background: #fff;
+      color: var(--brand);
+    }
+
+    button[aria-disabled="true"] {
+      background: #e5e7eb;
+      color: #374151;
+      border-color: #9ca3af;
+      cursor: not-allowed;
+    }
+
+    :focus-visible {
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+    }
+
+    ul#list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    }
+
+    li.card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    li.card h2 {
+      font-size: 1rem;
+      margin: 0;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: .9rem;
+      margin: 0;
+    }
+
+    .msg {
+      padding: 12px;
+      border-radius: 8px;
+      margin: 12px 0;
+      border: 1px solid;
+    }
+
+    .msg.error {
+      color: var(--err);
+      border-color: var(--err);
+      background: #fef2f2;
+    }
+
+    .msg.warn {
+      color: #92400e;
+      border-color: #d97706;
+      background: #fffbeb;
+    }
+
+    .msg.empty {
+      color: var(--muted);
+      border-color: var(--line);
+      background: #fff;
+    }
+
+    .msg.ok {
+      color: var(--ok);
+      border-color: var(--ok);
+      background: #ecfdf5;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .sr-only {
+      position: absolute;
+      left: -9999px;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>Service Booking Demo</h1>
+    <p class="note">All data is synthetic practice data. Booking is simulated; nothing is sent anywhere.</p>
+  </header>
+  <main>
+    <div class="controls">
+      <label>Time slot
+        <select id="slot">
+          <option value="">All slots</option>
+        </select>
+      </label>
+      <label>Sort by
+        <select id="sort">
+          <option value="id">Service ID</option>
+          <option value="price">Price (low to high)</option>
+          <option value="duration">Duration (short to long)</option>
+        </select>
+      </label>
+      <button type="button" id="reload" class="secondary">Reload data</button>
+    </div>
+
+    <div id="status" role="status" aria-live="polite"></div>
+    <div id="error" role="alert" class="msg error hidden"></div>
+    <div id="rejected" class="msg warn hidden"></div>
+    <p id="count" class="note" aria-live="polite"></p>
+    <ul id="list" aria-label="Available services"></ul>
+  </main>
+
+  <script>
+    /* Documented constraints (see README):
+       service_id  : text matching SERVICE-#### (kept as text)
+       name        : non-empty text
+       duration_min: integer 1..480 (minutes)
+       price       : integer >= 0 (practice currency units, no symbol)
+       available_slot: HH:MM 24h
+       Invalid rows are REJECTED AND REPORTED, never silently fixed or dropped. */
+    const DATA_URL = 'data/practice-data.csv';
+    const FIELDS = ['service_id', 'name', 'duration_min', 'price', 'available_slot'];
+    const state = { rows: [], booked: new Set() };
+    const $ = id => document.getElementById(id);
+
+    function parseCsv(text) {
+      const lines = text.replace(/\r/g, '').split('\n').filter(l => l.trim() !== '');
+      if (lines.length === 0) return { header: [], records: [] };
+      const header = lines[0].split(',').map(s => s.trim());
+      const records = lines.slice(1).map((l, i) => {
+        const cells = l.split(',');
+        const obj = { __line: i + 2 };
+        header.forEach((h, k) => obj[h] = (cells[k] ?? '').trim());
+        obj.__cells = cells.length;
+        return obj;
+      });
+      return { header, records };
+    }
+
+    function validate(r) {
+      const why = [];
+      if (r.__cells !== FIELDS.length) why.push('expected 5 fields, got ' + r.__cells);
+      if (!/^SERVICE-\d{4}$/.test(r.service_id || '')) why.push('service_id must look like SERVICE-0001');
+      if (!r.name) why.push('name is missing');
+      if (!/^\d+$/.test(r.duration_min || '') || +r.duration_min < 1 || +r.duration_min > 480) why.push('duration_min must be an integer 1-480');
+      if (!/^\d+$/.test(r.price || '')) why.push('price must be a non-negative integer');
+      if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(r.available_slot || '')) why.push('available_slot must be HH:MM');
+      return why;
+    }
+
+    function setError(msg) { const e = $('error'); e.textContent = msg || ''; e.classList.toggle('hidden', !msg); }
+
+    async function load() {
+      setError(''); $('rejected').classList.add('hidden'); $('status').textContent = 'Loading services…';
+      $('list').innerHTML = ''; $('count').textContent = '';
+      let text;
+      try {
+        const res = await fetch(DATA_URL, { cache: 'no-store' });
+        if (!res.ok) throw new Error('Server responded ' + res.status);
+        text = await res.text();
+      } catch (err) {
+        state.rows = []; $('status').textContent = '';
+        setError('Could not load services (' + err.message + '). Check your connection and press "Reload data" to try again.');
+        $('reload').focus();
+        return;
+      }
+      const { header, records } = parseCsv(text);
+      const missingCols = FIELDS.filter(f => !header.includes(f));
+      if (header.length && missingCols.length) {
+        state.rows = []; $('status').textContent = '';
+        setError('Data file is missing required columns: ' + missingCols.join(', ') + '.');
+        return;
+      }
+      const good = [], bad = [];
+      for (const r of records) { const why = validate(r); why.length ? bad.push({ r, why }) : good.push(r); }
+      state.rows = good;
+      $('status').textContent = '';
+      if (bad.length) {
+        const el = $('rejected'); el.classList.remove('hidden');
+        el.innerHTML = '<strong>' + bad.length + ' row(s) rejected, not shown:</strong><ul>' +
+          bad.map(b => '<li>Line ' + b.r.__line + ' (' + escapeHtml(b.r.service_id || 'no id') + '): ' + escapeHtml(b.why.join('; ')) + '</li>').join('') + '</ul>';
+      }
+      const slots = [...new Set(good.map(r => r.available_slot))].sort();
+      const sel = $('slot'); const keep = sel.value;
+      sel.innerHTML = '<option value="">All slots</option>' + slots.map(s => '<option>' + s + '</option>').join('');
+      if (slots.includes(keep)) sel.value = keep;
+      render();
+    }
+
+    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+    function render() {
+      const slot = $('slot').value, sort = $('sort').value;
+      let rows = state.rows.filter(r => !slot || r.available_slot === slot);
+      rows = rows.slice().sort((a, b) =>
+        sort === 'price' ? a.price - b.price :
+          sort === 'duration' ? a.duration_min - b.duration_min :
+            a.service_id.localeCompare(b.service_id));
+      const list = $('list');
+      if (rows.length === 0) {
+        list.innerHTML = '';
+        $('count').innerHTML = '';
+        if (!$('error').textContent) {
+          list.innerHTML = '<li class="msg empty" id="empty">No services available for this selection.</li>';
+        }
+        return;
+      }
+      $('count').textContent = 'Showing ' + rows.length + ' of ' + state.rows.length + ' services';
+      list.innerHTML = rows.map(r => {
+        const booked = state.booked.has(r.service_id);
+        return '<li class="card" data-id="' + r.service_id + '">' +
+          '<h2>' + escapeHtml(r.name) + ' <span class="meta">· ' + r.service_id + '</span></h2>' +
+          '<p class="meta">' + r.duration_min + ' min · price ' + r.price + ' · slot ' + r.available_slot + '</p>' +
+          '<button type="button" data-book="' + r.service_id + '"' + (booked ? ' aria-disabled="true"' : '') +
+          ' aria-label="' + (booked ? 'Booked' : 'Book') + ' ' + escapeHtml(r.name) + ' ' + r.service_id + ' at ' + r.available_slot + '">' +
+          (booked ? 'Booked' : 'Book') + '</button></li>';
+      }).join('');
+    }
+
+    $('list').addEventListener('click', e => {
+      const b = e.target.closest('button[data-book]'); if (!b) return;
+      if (b.getAttribute('aria-disabled') === 'true') return; // already booked; stays focusable for keyboard users
+      const id = b.dataset.book; const r = state.rows.find(x => x.service_id === id);
+      state.booked.add(id); render();
+      const nb = document.querySelector('button[data-book="' + id + '"]'); if (nb) nb.focus();
+      $('status').innerHTML = '<div class="msg ok">Demo booking confirmed: ' + escapeHtml(r.name) + ' (' + id + ') at ' + r.available_slot + '.</div>';
+    });
+    $('slot').addEventListener('change', render);
+    $('sort').addEventListener('change', render);
+    $('reload').addEventListener('click', load);
+    load();
+  </script>
+</body>
+
+</html>

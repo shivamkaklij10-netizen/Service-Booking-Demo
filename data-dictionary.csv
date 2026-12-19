@@ -1,0 +1,6 @@
+field,example,meaning_or_unit
+service_id,SERVICE-0001,Synthetic identifier; preserve as text
+name,Sample A,Name; fictional practice value
+duration_min,84,Duration min; fictional practice value
+price,306,Price; fictional practice value
+available_slot,11:00,Available slot; fictional practice value

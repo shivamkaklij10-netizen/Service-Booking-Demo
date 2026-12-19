@@ -1,0 +1,69 @@
+{
+  "run_at": "2026-12-19T19:12:57",
+  "results": [
+    {
+      "test_id": "T01",
+      "test_case": "Normal input (practice-data.csv)",
+      "expected": "24 cards, no error/rejected banner, 09:00 filter shows 4, price sort starts at 81",
+      "observed": "24 cards, error banner=0, rejected banner=0, 09:00 filter shows 4, first after price sort: '66 min \u00b7 price 81 \u00b7 slot 15:30', JS errors=0",
+      "pass_fail": "PASS",
+      "evidence": "evidence/T01_desktop_normal.png; tests/run_tests.py T01"
+    },
+    {
+      "test_id": "T02",
+      "test_case": "Empty input (0-byte CSV)",
+      "expected": "0 cards, friendly empty-state message, no crash",
+      "observed": "0 cards, empty-state present=True ('No services available for this selection.'), JS errors=0",
+      "pass_fail": "PASS",
+      "evidence": "evidence/T02_empty_input.png; tests/run_tests.py T02"
+    },
+    {
+      "test_id": "T03",
+      "test_case": "Constraint violation (negative duration, non-numeric price, invalid time)",
+      "expected": "1 valid card shown; 3 bad rows rejected and listed with reasons; nothing silently fixed",
+      "observed": "1 card(s); rejected list items=3; reasons mention duration_min/price/HH:MM = True/True/True; JS errors=0",
+      "pass_fail": "PASS",
+      "evidence": "evidence/T03_constraint_violation.png; tests/run_tests.py T03"
+    },
+    {
+      "test_id": "T04",
+      "test_case": "Mobile viewport 375x667",
+      "expected": "No horizontal scroll, all interactive controls >=44px tall, all cards render",
+      "observed": "scrollWidth=375, innerWidth=375, min control height=44px over 27 controls, 24 cards",
+      "pass_fail": "PASS",
+      "evidence": "evidence/T04_mobile_375.png; tests/run_tests.py T04"
+    },
+    {
+      "test_id": "T05",
+      "test_case": "Keyboard only (Tab, Arrow, Enter)",
+      "expected": "Tab reaches slot select; arrow key filters; Book reachable by Tab; Enter books; focus stays on the booked button; second Enter does not double-book; visible focus ring; status announced",
+      "observed": "first Tab focus='slot', slot=09:00 -> 4 cards, focused Book='SERVICE-0003', outline='solid 3px', status='Demo booking confirmed: Sample C (SERVICE-0003) at 09:00.', booked button marked aria-disabled=True, focus kept on='SERVICE-0003', booked buttons after 2nd Enter=1",
+      "pass_fail": "PASS",
+      "evidence": "evidence/T05_keyboard_focus.png; tests/run_tests.py T05"
+    },
+    {
+      "test_id": "T06",
+      "test_case": "Failed request: server returns HTTP 500",
+      "expected": "0 cards, visible role=alert message naming status and retry action, no uncaught exception",
+      "observed": "0 cards, alert='Could not load services (Server responded 500). Check your connection and press \"Reload data\" to try again.', role=alert, JS errors=0",
+      "pass_fail": "PASS",
+      "evidence": "evidence/T06_failed_request_500.png; tests/run_tests.py T06"
+    },
+    {
+      "test_id": "T07",
+      "test_case": "Failed request: network error, then keyboard retry",
+      "expected": "Error shown, focus moved to Reload button, Enter on Reload recovers to full list and hides error",
+      "observed": "error='Could not load services (Failed to fetch). Check your connection and press \"Reload data\" to try again.', cards while failed=0, focus on='reload', cards after retry=24, error hidden=True, JS errors=0",
+      "pass_fail": "PASS",
+      "evidence": "evidence/T07_retry_recovered.png; tests/run_tests.py T07"
+    },
+    {
+      "test_id": "T08",
+      "test_case": "Missing required columns in data file",
+      "expected": "0 cards; error names missing columns (duration_min, available_slot)",
+      "observed": "0 cards, alert='Data file is missing required columns: duration_min, available_slot.', JS errors=0",
+      "pass_fail": "PASS",
+      "evidence": "tests/run_tests.py T08"
+    }
+  ]
+}
